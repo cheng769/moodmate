@@ -143,25 +143,33 @@ textarea{min-height:96px;resize:vertical}
 .tile img{width:100%;height:100%;object-fit:contain}
 .tile.sp{cursor:pointer;z-index:2}.tile .star{position:absolute;top:-5px;right:-3px;width:18px}
 .peel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#fff;border-radius:8px;padding:4px;border:2px dashed #d84a70;line-height:0;box-shadow:0 2px 4px #0003}
-.photo{position:relative;width:100%;aspect-ratio:4/3.3;border-radius:18px;overflow:hidden;background:radial-gradient(#ffffff14 1px,#0000 1.5px) 0 0/14px 14px,radial-gradient(ellipse at 30% 20%,#34406a,#1b2340 70%,#121830)}
-.photo::after{content:"";position:absolute;inset:0;background:var(--noise);opacity:.35;mix-blend-mode:overlay;pointer-events:none}
-.pbase{position:absolute;transform:rotate(-7deg);border-radius:8px;background:var(--c);background-image:linear-gradient(135deg,#fff5,#fff0 40%,#0000 70%,#0002),var(--noise);box-shadow:18px 26px 34px -8px #000c,0 0 0 1px #0003}
-.ptray{position:absolute;inset:4.5%;border-radius:5px;padding:4%;display:grid;gap:3.5%;background:linear-gradient(160deg,#4a2818,#1f0e06 60%,#2c160c);box-shadow:inset 0 0 0 2px #5a321e,inset 0 6px 10px #000c}
-.pcell{border-radius:22%;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 22%,#6a3d26 0,#2a140a 55%,#170904 80%);box-shadow:inset 0 0 0 1.5px #6b3f28,inset 4px 6px 8px #000c,inset -2px -3px 5px #8a5a3c55,0 1px 0 #ffffff14}
-.plid{position:absolute;transform:rotate(4deg);border-radius:6px;overflow:hidden;background:var(--c);box-shadow:-14px 26px 40px -6px #000d,inset -6px 0 0 #3a241926,inset 0 0 0 1px #fff4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;text-align:center}
-.plid::before{content:"";position:absolute;inset:0;background:var(--lp) 0 0/58px 48px;opacity:.16}
-.plid::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#fff7 0,#fff0 30%,#fff0 62%,#fff4 78%,#fff0 90%),var(--noise);mix-blend-mode:soft-light;pointer-events:none}
-.foil{filter:drop-shadow(0 1px 0 #5b3a0c66);background:linear-gradient(100deg,#8a5f12,#e9c56a 30%,#a17417 52%,#e6c062 74%,#80560e);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:1}
-.emb{position:relative;z-index:1;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#fffaf0cc;box-shadow:0 0 0 3px #d8b25a,0 0 0 6px #fffaf0aa,0 0 0 7px #b98b2e}
-.emb img{width:78%;height:78%;object-fit:contain}
-.plid .disp{font-size:clamp(20px,4.4vw,34px);letter-spacing:.04em}
-.plid small{font-size:clamp(10px,1.6vw,12px);letter-spacing:.06em}
-@media(max-width:600px){.pnote{display:none}}
+.photo{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;isolation:isolate;background:repeating-linear-gradient(45deg,#ffffff07 0 1px,#0000 1px 3px),repeating-linear-gradient(-45deg,#00000014 0 1px,#0000 1px 3px),radial-gradient(ellipse at 32% 28%,#2a5256,#14302f 52%,#091615)}
+.photo::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 28% 18%,#ffd9a826,#0000 55%),radial-gradient(ellipse at 50% 50%,#0000 45%,#000a 100%)}
+.photo::after{content:"";position:absolute;inset:0;z-index:6;background:var(--noise);opacity:.28;mix-blend-mode:overlay;pointer-events:none}
+.pbase{position:absolute;transform:rotate(-4deg);border-radius:6px;padding:1.6%;background:linear-gradient(135deg,color-mix(in srgb,var(--deep),#fff 25%),var(--deep) 45%,color-mix(in srgb,var(--deep),#000 35%));box-shadow:22px 30px 40px -10px #000e,0 0 0 1px #0006}
+.ptray{position:relative;height:100%;border-radius:4px;padding:3.6% 3.6% 11%;display:grid;gap:2.8%;background:linear-gradient(150deg,#45230f,#211007 50%,#2f170b);box-shadow:inset 0 0 0 2px #6b3a1e,inset 0 0 0 4px #1a0a04,inset 0 12px 18px #000b}
+.ptray::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(115deg,#ffffff1f 0,#fff0 22%,#fff0 70%,#ffffff0d 86%,#fff0);pointer-events:none}
+.pcell{position:relative;border-radius:16%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#2b1309 0 40%,#140702 78%);box-shadow:inset 0 0 0 1.5px #6e3d22,inset 7px 9px 12px #000e,inset -3px -4px 7px #8a553455,0 1px 0 #ffffff14}
+.pcell::before{content:"";position:absolute;inset:3% 8% auto;height:16%;border-radius:40%;background:linear-gradient(#ffffff30,#fff0);pointer-events:none}
+.tlogo{position:absolute;right:6%;bottom:2.6%;font-family:Huninn,sans-serif;font-size:clamp(13px,2.6vw,22px);letter-spacing:.06em;color:#26110a;text-shadow:-1px -1px 0 #0009,1px 1px 0 #8a553440}
+.plid{position:absolute;transform:rotate(-13deg);border-radius:6px;background:var(--deep);border-right:7px solid color-mix(in srgb,var(--deep),#000 30%);border-bottom:11px solid color-mix(in srgb,var(--deep),#000 40%);box-shadow:24px 34px 44px -8px #000e;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2.5%;padding-bottom:9%;text-align:center;overflow:hidden;z-index:3}
+.plid::before{content:"";position:absolute;inset:0;background:var(--lp) 0 0/64px 54px;opacity:.13;mix-blend-mode:luminosity}
+.plid::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#ffffff38 0,#fff0 28%,#fff0 60%,#ffffff1a 76%,#fff0 88%),var(--noise);mix-blend-mode:soft-light;pointer-events:none}
+.foil{filter:drop-shadow(0 1px 0 #0006);background:linear-gradient(100deg,#9a6a1c,#f4d98c 28%,#b8862a 50%,#f1d27e 72%,#8f6114);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:1}
+.lrule{width:46%;height:2px;background:linear-gradient(90deg,#0000,#e6c06a,#0000);position:relative;z-index:1}
+.emb{position:relative;z-index:1;width:30%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--deep),#000 18%);box-shadow:0 0 0 2px #d8b25a,0 0 0 5px color-mix(in srgb,var(--deep),#000 18%),0 0 0 6px #b98b2e}
+.emb img{width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 1px 0 #0005)}
+.plid .disp{font-size:clamp(20px,4.6vw,38px);letter-spacing:.05em}
+.plid small{font-size:clamp(9px,1.5vw,12px);letter-spacing:.18em}
+.fw{width:76%;aspect-ratio:1;border-radius:10%;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#6e3418,#e9a57b 20%,#a5552f 38%,#f6c8a2 55%,#8c4524 74%,#d9916a);box-shadow:0 4px 4px #000c,inset 0 0 0 1px #ffd9c066}
+.fw::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(72deg,#ffffff1c 0 2px,#0000 2px 7px),repeating-linear-gradient(-18deg,#0000001a 0 1px,#0000 1px 9px);mix-blend-mode:overlay}
+.fw i{width:70%;aspect-ratio:var(--ar);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;background:linear-gradient(140deg,#ffe6d2,#c97a50 40%,#ffd3b0 62%,#8f4320);filter:drop-shadow(-1.5px -1.5px 0 #fff9) drop-shadow(1.5px 2px 1px #4a1a06)}
+.cho .gl{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse 45% 30% at 34% 24%,#ffffff50,#fff0 70%);mix-blend-mode:screen;pointer-events:none}
 .pnote{position:absolute;left:7%;bottom:5%;z-index:1;font-size:clamp(9px,1.4vw,11px);text-align:left;line-height:1.3}
-.cho{width:88%;position:relative;line-height:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}.cho>img{width:100%;height:auto;display:block}
+.cho{width:74%;position:relative;line-height:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}.cho>img{width:100%;height:auto;display:block}
 .cho svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;filter:drop-shadow(.6px 1px .6px #0008)}
 
-.chw{filter:drop-shadow(1px 4px 3px #000c) drop-shadow(0 1px 1px #000a)}
+.chw{filter:drop-shadow(2px 5px 4px #000d) drop-shadow(0 1px 1px #000c)}
 .wrp{width:86%;aspect-ratio:1;border-radius:18%;position:relative;display:grid;place-items:center;background:var(--c);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--c),#5b3424 25%),inset 0 0 0 5px #fff9,0 3px 4px #000a;overflow:hidden}
 .wrp img{width:74%;height:74%;object-fit:contain}
 .wrp::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff9 0,#fff0 32%,#fff0 64%,#fff5 80%,#fff0 92%),repeating-linear-gradient(90deg,#0000 0 3px,#3a241912 3px 4px);pointer-events:none}
@@ -312,7 +320,7 @@ function deco(d,i){let seed=(i+3)*9301;const r=()=>((seed=(seed*16807)%214748364
   '咖啡烘焙':`<g transform="translate(62 74) rotate(-20)"><ellipse rx="7" ry="5" fill="#2a1208" stroke="#120602" stroke-width=".8"/><path d="M-6 0q6-2 12 0" stroke="#7a4a2c" stroke-width="1.1" fill="none"/></g>`+top((x,y)=>`<circle cx="${x}" cy="${y}" r=".8" fill="#4a2414"/>`,14),
   '香料':top((x,y)=>`<circle cx="${x}" cy="${y}" r="${.6+r()*1}" fill="#a0522d"/>`,16)
  }[d.flavor]||'';
- const drizzle=i%4===2?`<path d="M10 86${P(7,(_,j)=>`Q${16+j*12} ${j%2?80:92} ${22+j*12} 86`)}" stroke="${dz}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:'';
+ const drizzle=i%4===2?`<path d="M10 86${P(7,(_,j)=>`Q${16+j*12} ${j%2?80:92} ${22+j*12} 86`)}" stroke="${dz}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`:'';
  const gold=i%3===0?top((x,y)=>`<path d="M${x} ${y}l2 -1 1 2 -2 1z" fill="#e8c35a"/>`,4):'';
  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${i%2===0?g:''}${drizzle}${gold}</svg>`}
 const MAR={huggy:'147/164',brave:'172/171',sunny:'152/176',bluey:'146/163',lazy:'198/139'};
@@ -331,14 +339,14 @@ function pvBody(){const k=S.char,c=CH[k],n=+S.box||4,nm=esc(S.name||'他');
   <div class="f side"><div class="lband"></div>${pat(6)}<div class="rv"></div></div>
   <div class="f front"><div class="lband"><b>MoodMate</b><b>${n===9?'Gift Box':'Mini'}</b></div>${pat(8,6)}<div class="rv"></div></div></div></div>
   <p class="hint" style="text-align:center;margin:0">外盒印滿 ${esc(c.n)}，正面有一隻戴著星星。${peeled?'貼紙掀開了！收禮者掃描 QR Code 就能看到你的心意（QR Code 為示意）。':'點那隻戴星星的角色，模擬掀開貼紙。'}</p>`;
- if(pv==='open'){const nine=n===9,cols=nine?3:2,L=layout(n);
-  const base=nine?'left:3%;top:9%;width:57%;height:80%':'left:6%;top:20%;width:48%;height:58%';
-  const lid=nine?'right:2%;top:5%;width:44%;height:88%':'right:4%;top:16%;width:42%;height:66%';
-  return `<div class="photo" style="--c:${c.bg};--noise:${NOISE}" role="img" aria-label="打開的 MoodMate 禮盒，盒蓋靠在一旁，托盤裡是 ${n} 顆 ${esc(c.n)} 造型巧克力">
-   <div class="pbase" style="${base}"><div class="ptray" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${cols},minmax(0,1fr))">${L.map((d,i)=>`<div class="pcell">${d.wrap?`<span class="wrp" style="--c:${c.bg};width:80%"><img src="${k}.png" alt=""></span>`:`<span class="chw ${d.shade}" style="width:100%;display:grid;place-items:center;--m:url(${k}-${d.shade}.png)"><span class="cho"><img src="${k}-${d.shade}.png" alt="">${deco(d,i)}</span></span>`}</div>`).join('')}</div></div>
-   <div class="plid" style="${lid};--lp:url(${k}.png)"><span class="emb">${`<img src="${k}.png" alt="">`}</span><span class="disp foil">MoodMate</span><small class="foil">${esc(c.n)}</small>${nine?'<span class="pnote foil">CHARACTER CHOCOLATES<br>GIFT BOX · 9 PCS</span>':''}</div>
+ if(pv==='open'){const nine=n===9,cols=nine?3:2,L=layout(n),deep={huggy:'#b4566e',brave:'#3f6a3c',sunny:'#c98d22',bluey:'#355a8e',lazy:'#5f4b8e'}[k];
+  const base=nine?'left:27%;top:5%;width:68%;height:91%':'left:33%;top:13%;width:56%;height:76%';
+  const lid=nine?'left:-9%;top:-12%;width:58%;height:60%':'left:-8%;top:-10%;width:52%;height:58%';
+  return `<div class="photo" style="--c:${c.bg};--deep:${deep};--noise:${NOISE}" role="img" aria-label="打開的 MoodMate 禮盒斜放在深色絨布上，盒蓋斜蓋一角，托盤裡是 ${n} 顆 ${esc(c.n)} 造型巧克力">
+   <div class="pbase" style="${base}"><div class="ptray" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${cols},minmax(0,1fr))">${L.map((d,i)=>`<div class="pcell">${d.wrap?`<span class="fw" style="--m:url(${k}-white.png);--ar:${MAR[k]}"><i></i></span>`:`<span class="chw ${d.shade}" style="width:100%;display:grid;place-items:center;--m:url(${k}-${d.shade}.png)"><span class="cho"><img src="${k}-${d.shade}.png" alt=""><span class="gl"></span>${deco(d,i)}</span></span>`}</div>`).join('')}<span class="tlogo">MoodMate</span></div></div>
+   <div class="plid" style="${lid};--lp:url(${k}.png)"><span class="emb"><img src="${k}.png" alt=""></span><span class="disp foil">MoodMate</span><span class="lrule"></span><small class="foil">CHARACTER CHOCOLATES</small></div>
   </div>
-  <p class="hint" style="text-align:center;margin:0">每顆巧克力都會用 ${esc(c.n.split(' ')[1])}包裝紙獨立包裝（右下角那顆），這裡拆開讓你看看本體。巧克力顏色與表面裝飾會跟著你選的濃郁度、甜度與風味變化。</p>
+  <p class="hint" style="text-align:center;margin:0">每顆巧克力都以 ${esc(c.n.split(' ')[1])}壓紋的金屬箔紙獨立包裝（右下角那顆），這裡拆開讓你看看本體。巧克力顏色與表面裝飾會跟著你選的濃郁度、甜度與風味變化。</p>
   <div class="fcard"><b>這盒的味道</b>｜${n} 顆角色造型巧克力<br>可可濃郁度：${esc(S.t.cocoa)}　甜度：${esc(S.t.sweet)}<br>風味：${esc(S.t.flavors.join(' + '))}　口感：${esc(S.t.texture)}</div>`}
  if(pv==='guide')return `<div class="guide" style="--c:${c.bg}"><div class="gside"><span class="stepn">正面｜角色介紹</span>${charSVG(k,110)}<h3>${esc(c.n)}</h3><p style="margin:0">心情：${esc(c.e)}<br>性格：${esc(c.p)}</p><p class="hint">${esc(c.desc)}</p></div>
   <div class="gside"><span class="stepn">背面｜開箱任務</span><h3>找到與眾不同的那一隻</h3><ol><li>仔細看看外盒上的 ${esc(c.n.split(' ')[0])}，有一隻戴著星星。</li><li>輕輕掀開它的貼紙，找到 QR Code。</li><li>掃描 QR Code，打開 ${esc(S.from||'送禮者')} 留給你的故事與祝福。</li><li>完成味覺小測驗，看看對方有多了解你的味蕾。</li></ol></div></div>`;
