@@ -196,12 +196,12 @@ const CH={
  lazy:{bg:'#e4d9f2',n:'Lazy 放空怪',e:'疲倦・想休息',p:'慵懶、幽默',desc:'慵懶又幽默的放空怪，總是趴著打瞌睡，提醒累壞的你：好好休息也是一件重要的事。'}
 };
 const RAT={huggy:.81,brave:.84,sunny:.74,bluey:.89,lazy:.7};
-function charSVG(k,w=90){return `<img class="mm" src="img/${k}.png" alt="${CH[k].n}" width="${w}" height="${Math.round(w*RAT[k])}" style="width:${w}px">`}
+function charSVG(k,w=90){return `<img class="mm" src="${k}.png" alt="${CH[k].n}" width="${w}" height="${Math.round(w*RAT[k])}" style="width:${w}px">`}
 /* hero scene：點角色換包裝 */
 let heroK='huggy';
 function drawHero(){const k=heroK,c=CH[k];let tiles='';
- for(let r=0;r<3;r++)for(let cc=0;cc<4;cc++){const sp=r===1&&cc===2,x=140+cc*56,y=204+r*52;tiles+=`<image href="img/${k}.png" x="${x}" y="${y}" width="52" height="42"/>`+(sp?`<path transform="translate(${x+38},${y-4})" d="M8 0l2.4 5.6 6 .5-4.6 4 1.4 6-5.2-3.2-5.2 3.2 1.4-6L0 6.1l6-.5z" fill="#f4b648" stroke="#3a2419" stroke-width="1.4"/>`:'')}
- const peek=(q,x,y,w,cl)=>`<g class="hk ${cl||''}${q===k?' on':''}" data-hk="${q}" role="button" tabindex="0" aria-label="換成 ${CH[q].n} 的包裝" aria-pressed="${q===k}"><ellipse cx="${x+w/2}" cy="${y+w*RAT[q]-4}" rx="${w*.36}" ry="7" fill="${q===k?'#d84a7044':'#5b342418'}"/><image href="img/${q}.png" x="${x}" y="${y}" width="${w}" height="${Math.round(w*RAT[q])}"/></g>`;
+ for(let r=0;r<3;r++)for(let cc=0;cc<4;cc++){const sp=r===1&&cc===2,x=140+cc*56,y=204+r*52;tiles+=`<image href="${k}.png" x="${x}" y="${y}" width="52" height="42"/>`+(sp?`<path transform="translate(${x+38},${y-4})" d="M8 0l2.4 5.6 6 .5-4.6 4 1.4 6-5.2-3.2-5.2 3.2 1.4-6L0 6.1l6-.5z" fill="#f4b648" stroke="#3a2419" stroke-width="1.4"/>`:'')}
+ const peek=(q,x,y,w,cl)=>`<g class="hk ${cl||''}${q===k?' on':''}" data-hk="${q}" role="button" tabindex="0" aria-label="換成 ${CH[q].n} 的包裝" aria-pressed="${q===k}"><ellipse cx="${x+w/2}" cy="${y+w*RAT[q]-4}" rx="${w*.36}" ry="7" fill="${q===k?'#d84a7044':'#5b342418'}"/><image href="${q}.png" x="${x}" y="${y}" width="${w}" height="${Math.round(w*RAT[q])}"/></g>`;
  $('#scene').innerHTML=`<ellipse cx="250" cy="372" rx="210" ry="18" fill="#5b342422"/>
  <rect x="122" y="180" width="256" height="186" rx="16" fill="${c.bg}"/>${tiles}<rect x="122" y="180" width="256" height="186" rx="16" fill="none" stroke="#5b3424" stroke-width="5"/>
  <rect x="110" y="146" width="280" height="44" rx="12" fill="#5b3424"/><rect x="110" y="146" width="280" height="10" rx="5" fill="#fff" opacity=".12"/>
@@ -325,7 +325,7 @@ function qr(){let r='',seed=7;const rnd=()=>(seed=seed*16807%2147483647)%3===0;
   if(on)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
  return `<svg viewBox="-1 -1 23 23" width="58" height="58" fill="#3a2419" role="img" aria-label="QR Code 示意">${r}</svg>`}
 function pvBody(){const k=S.char,c=CH[k],n=+S.box||4,nm=esc(S.name||'他');
- const pat=(n,sp=-1)=>`<div class="pat">${Array.from({length:n},(_,i)=>i===sp?`<button class="tile sp" data-a="peel" aria-label="掀開特殊角色貼紙">${peeled?`<span class="peel">${qr()}</span>`:''}<img src="img/${k}.png" alt="">${STAR}</button>`:`<span class="tile"><img src="img/${k}.png" alt=""></span>`).join('')}</div>`;
+ const pat=(n,sp=-1)=>`<div class="pat">${Array.from({length:n},(_,i)=>i===sp?`<button class="tile sp" data-a="peel" aria-label="掀開特殊角色貼紙">${peeled?`<span class="peel">${qr()}</span>`:''}<img src="${k}.png" alt="">${STAR}</button>`:`<span class="tile"><img src="${k}.png" alt=""></span>`).join('')}</div>`;
  if(pv==='box')return `<div class="b3" style="--c:${c.bg};--noise:${NOISE}"><div class="gsh"></div><div class="cube">
   <div class="f top">${pat(12)}<div class="rv"></div><div class="rh"></div>${BOW}</div>
   <div class="f side"><div class="lband"></div>${pat(6)}<div class="rv"></div></div>
@@ -335,8 +335,8 @@ function pvBody(){const k=S.char,c=CH[k],n=+S.box||4,nm=esc(S.name||'他');
   const base=nine?'left:3%;top:9%;width:57%;height:80%':'left:6%;top:20%;width:48%;height:58%';
   const lid=nine?'right:2%;top:5%;width:44%;height:88%':'right:4%;top:16%;width:42%;height:66%';
   return `<div class="photo" style="--c:${c.bg};--noise:${NOISE}" role="img" aria-label="打開的 MoodMate 禮盒，盒蓋靠在一旁，托盤裡是 ${n} 顆 ${esc(c.n)} 造型巧克力">
-   <div class="pbase" style="${base}"><div class="ptray" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${cols},minmax(0,1fr))">${L.map((d,i)=>`<div class="pcell">${d.wrap?`<span class="wrp" style="--c:${c.bg};width:80%"><img src="img/${k}.png" alt=""></span>`:`<span class="chw ${d.shade}" style="width:100%;display:grid;place-items:center;--m:url(img/${k}-${d.shade}.png)"><span class="cho"><img src="img/${k}-${d.shade}.png" alt="">${deco(d,i)}</span></span>`}</div>`).join('')}</div></div>
-   <div class="plid" style="${lid};--lp:url(img/${k}.png)"><span class="emb">${`<img src="img/${k}.png" alt="">`}</span><span class="disp foil">MoodMate</span><small class="foil">${esc(c.n)}</small>${nine?'<span class="pnote foil">CHARACTER CHOCOLATES<br>GIFT BOX · 9 PCS</span>':''}</div>
+   <div class="pbase" style="${base}"><div class="ptray" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${cols},minmax(0,1fr))">${L.map((d,i)=>`<div class="pcell">${d.wrap?`<span class="wrp" style="--c:${c.bg};width:80%"><img src="${k}.png" alt=""></span>`:`<span class="chw ${d.shade}" style="width:100%;display:grid;place-items:center;--m:url(${k}-${d.shade}.png)"><span class="cho"><img src="${k}-${d.shade}.png" alt="">${deco(d,i)}</span></span>`}</div>`).join('')}</div></div>
+   <div class="plid" style="${lid};--lp:url(${k}.png)"><span class="emb">${`<img src="${k}.png" alt="">`}</span><span class="disp foil">MoodMate</span><small class="foil">${esc(c.n)}</small>${nine?'<span class="pnote foil">CHARACTER CHOCOLATES<br>GIFT BOX · 9 PCS</span>':''}</div>
   </div>
   <p class="hint" style="text-align:center;margin:0">每顆巧克力都會用 ${esc(c.n.split(' ')[1])}包裝紙獨立包裝（右下角那顆），這裡拆開讓你看看本體。巧克力顏色與表面裝飾會跟著你選的濃郁度、甜度與風味變化。</p>
   <div class="fcard"><b>這盒的味道</b>｜${n} 顆角色造型巧克力<br>可可濃郁度：${esc(S.t.cocoa)}　甜度：${esc(S.t.sweet)}<br>風味：${esc(S.t.flavors.join(' + '))}　口感：${esc(S.t.texture)}</div>`}
