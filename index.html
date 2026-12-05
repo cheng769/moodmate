@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoodMate 客製化問卷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, gift-shop warm, unhurried — like a friend helping you wrap a present
+   IDEA: a chocolate gift box being packed, one answer at a time
+   PICTURE: a cocoa gift box printed with Huggy, one special Huggy hiding a star, the five MoodMates peeking out
+   COLOUR and TYPE: blush ground, cocoa brown, raspberry accent, honey highlights; Huninn rounded titles + Noto Sans TC
+   LAYOUT: hero box scene, then one calm column form card with a progress ribbon; receiver view in the same card */
+:root{color-scheme:light dark;--bg:light-dark(#fff3e8,#1f140e);--paper:light-dark(#fffdfa,#2b1c14);--ink:light-dark(#3a2419,#f7e8da);--mute:light-dark(#86675a,#c8a993);--line:light-dark(#efd9c6,#4a3224);--cocoa:light-dark(#5b3424,#c98d68);--pink:light-dark(#d84a70,#f07a98);--pinkbg:light-dark(#fde3ea,#4a2230);--honey:#f4b648;--soft:light-dark(#fbe7d6,#382519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:auto;padding-bottom:12px}
+.hero h1{font-size:clamp(34px,5vw,52px);color:var(--cocoa)}
+.hero p{color:var(--mute);max-width:34em;margin:14px 0 22px}
+.brand{font-family:Huninn,sans-serif;font-size:20px;color:var(--pink);margin-bottom:10px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:46px;padding:10px 22px;border-radius:999px;border:2px solid var(--cocoa);background:var(--cocoa);color:light-dark(#fff,#1f140e);cursor:pointer;font-weight:700}
+.btn.ghost{background:transparent;color:var(--cocoa)}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.scene{width:100%;aspect-ratio:10/8;display:block}
+.float{animation:bob 4s ease-in-out infinite}
+.hk{cursor:pointer;transition:opacity .2s}.hk image{transition:transform .2s;transform-box:fill-box;transform-origin:center}.hk:hover image,.hk:focus-visible image{transform:scale(1.07)}.hk:focus{outline:none}.hk:focus-visible ellipse{fill:#d84a7066}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.scene{max-width:440px;margin:auto}}
+</style>
+<header class="band">
+  <div class="hero">
+    <div>
+      <div class="brand">MoodMate</div>
+      <h1>把說不出口的心意，做成一盒只屬於他的巧克力</h1>
+      <p>回答幾個小問題，告訴我們這份禮物的故事。我們會為你挑選陪伴他的情緒角色、寫下專屬故事與祝福，再調出符合他口味的巧克力。大約 5 分鐘。</p>
+      <div class="cta">
+        <button class="btn pink" id="goSend">開始客製化禮物</button>
+        <button class="btn ghost" id="goRecv">我收到 MoodMate 了</button>
+      </div>
+    </div>
+    <svg class="scene" id="scene" viewBox="0 0 500 400" role="img" aria-label="印滿 Huggy 抱抱怪的巧克力禮盒，Bluey、Lazy、Sunny、Brave 與 Huggy 圍在禮盒旁"></svg>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:780px;margin:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,40px);box-shadow:0 18px 40px -28px light-dark(#8a4a2a66,#0009)}
+.prog{display:flex;gap:6px;margin-bottom:22px}
+.prog i{flex:1;height:8px;border-radius:9px;background:var(--soft)}
+.prog i.on{background:var(--pink)}
+.stepn{color:var(--pink);font-weight:700;font-size:14px}
+.card h2{font-size:clamp(26px,3.4vw,34px);color:var(--cocoa);margin:4px 0 6px}
+.lede{color:var(--mute);margin:0 0 20px}
+.q{margin:22px 0 0}
+.q>label,.q>.ql{display:block;font-weight:700;margin-bottom:8px}
+.q small{color:var(--mute);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pinkbg);border-color:var(--pink);color:var(--pink);font-weight:700}
+input[type=text],input[type=date],input[type=tel],textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+textarea{min-height:96px;resize:vertical}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:30px;flex-wrap:wrap}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}
+.err{color:var(--pink);font-size:14px;min-height:1.4em;margin-top:8px}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+#app{scroll-margin-top:16px}
+</style>
+<main class="band" style="padding-top:8px">
+  <div class="wrap"><section class="card" id="app" aria-live="polite"></section></div>
+</main>
+
+<style>
+.chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ch{border:2px solid var(--line);border-radius:20px;background:var(--paper);padding:10px 6px 12px;cursor:pointer;text-align:center;position:relative}
+.mm{display:block;margin:0 auto;max-width:100%;height:auto}.ch .mm{height:80px;width:auto!important;max-width:100%;object-fit:contain;margin-bottom:4px}
+.ch b{display:block;font-family:Huninn,sans-serif;font-weight:400;font-size:15px}
+.ch span{font-size:13px;color:var(--mute)}
+.ch[aria-pressed=true]{border-color:var(--pink);background:var(--pinkbg)}
+.rec{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--honey);color:#3a2419;font-size:12px;font-weight:700;padding:1px 10px;border-radius:9px;white-space:nowrap}
+.why{background:var(--soft);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:15px}
+@media(max-width:600px){.chars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.range{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 12px;align-items:center}
+.ok,.bad{border-radius:14px;padding:10px 14px;margin-top:18px;font-size:15px}
+.ok{background:light-dark(#e9f4e4,#20301c);color:light-dark(#2f5a24,#b8dca8)}
+.bad{background:var(--pinkbg);color:var(--pink)}
+.boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bx{border:2px solid var(--line);border-radius:20px;padding:16px;background:var(--paper);cursor:pointer;text-align:left}
+.bx[aria-pressed=true]{border-color:var(--pink);background:var(--pinkbg)}
+.bx b{font-family:Huninn,sans-serif;font-weight:400;font-size:20px;display:block}
+.dots{display:grid;gap:5px;margin:10px 0;width:max-content}
+.dots i{width:18px;height:18px;border-radius:50%;background:var(--cocoa)}
+.sum{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
+.sum dt{color:var(--mute)}.sum dd{margin:0}
+.code{font-family:Huninn,sans-serif;font-size:clamp(34px,7vw,48px);letter-spacing:.12em;color:var(--pink);text-align:center;margin:10px 0}
+.letter{background:var(--soft);border-radius:22px;padding:20px 22px;white-space:pre-wrap}
+.bars .row{display:grid;grid-template-columns:6em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar{height:12px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);border-radius:9px}
+.portrait{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;background:var(--soft);border-radius:24px;padding:18px}
+.score{font-family:Huninn,sans-serif;font-size:clamp(48px,10vw,72px);color:var(--pink);line-height:1}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+.cmp th,.cmp td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:1px 10px;border-radius:9px;font-size:13px;font-weight:700}
+.t1{background:light-dark(#e9f4e4,#20301c);color:light-dark(#2f5a24,#b8dca8)}.t2{background:#fbeccc;color:#7a5410}.t0{background:var(--pinkbg);color:var(--pink)}
+@media(max-width:600px){.portrait{grid-template-columns:1fr;text-align:center}.sum{grid-template-columns:1fr}.sum dt{margin-top:6px}}
+
+.pvt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}
+.pvt button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer}
+.pvt button[aria-selected=true]{background:var(--cocoa);border-color:var(--cocoa);color:light-dark(#fff,#1f140e);font-weight:700}
+.stage{background:var(--soft);border-radius:24px;padding:clamp(18px,4vw,34px);display:grid;place-items:center;gap:14px;min-height:340px}
+.b3{position:relative;width:360px;height:330px;perspective:1200px;margin:auto}
+.cube{--w:250px;--h:168px;--d:180px;position:absolute;left:50%;top:56%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-34deg)}
+.f{position:absolute;left:0;top:0;background-color:var(--c);overflow:hidden}
+.f::before{content:"";position:absolute;inset:0;background:var(--noise);opacity:.5;mix-blend-mode:multiply;pointer-events:none}
+.front{width:var(--w);height:var(--h);transform:translateZ(calc(var(--d)/2))}
+.side{width:var(--d);height:var(--h);left:calc((var(--w) - var(--d))/2);transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.top{width:var(--w);height:var(--d);top:calc((var(--h) - var(--d))/2);transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.side::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#3a241944,#3a241922)}
+.front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff5 0,#fff0 35%,#0000 70%,#3a241914)}
+.top::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#fff6,#fff0 60%)}
+.lband{position:absolute;left:0;right:0;top:0;height:30%;background:color-mix(in srgb,var(--c),#5b3424 12%);border-bottom:2px solid #3a241933;box-shadow:0 3px 4px #3a241926;display:flex;align-items:center;justify-content:space-between;padding:0 10px;z-index:1}
+.lband b{font-family:Huninn,sans-serif;font-weight:400;font-size:15px;color:#5b3424;background:#fffaf2;padding:0 10px;border-radius:6px;position:relative;z-index:2}
+.pat{position:absolute;inset:30% 6px 4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-content:center}
+.side .pat{grid-template-columns:repeat(3,minmax(0,1fr))}.top .pat{inset:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rv,.rh{position:absolute;background:linear-gradient(90deg,#b8365a,#e85a80 45%,#f58ca6 50%,#d84a70 60%,#a92f50);z-index:3}
+.rv{top:0;bottom:0;left:50%;width:22px;margin-left:-11px}.rh{left:0;right:0;top:50%;height:22px;margin-top:-11px;background:linear-gradient(#b8365a,#e85a80 45%,#f58ca6 50%,#d84a70 60%,#a92f50)}
+.bow{position:absolute;left:50%;top:50%;width:150px;margin:-62px 0 0 -75px;z-index:4;filter:drop-shadow(0 4px 3px #3a241955)}
+.gsh{position:absolute;left:50%;bottom:6px;width:300px;height:46px;margin-left:-150px;border-radius:50%;background:radial-gradient(#3a241955,#3a241900 70%)}
+.tile{position:relative;background:none;border:0;padding:0;aspect-ratio:1/.85;display:grid;place-items:center}
+.tile img{width:100%;height:100%;object-fit:contain}
+.tile.sp{cursor:pointer;z-index:2}.tile .star{position:absolute;top:-5px;right:-3px;width:18px}
+.peel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#fff;border-radius:8px;padding:4px;border:2px dashed #d84a70;line-height:0;box-shadow:0 2px 4px #0003}
+.photo{position:relative;width:100%;aspect-ratio:4/3.3;border-radius:18px;overflow:hidden;background:radial-gradient(#ffffff14 1px,#0000 1.5px) 0 0/14px 14px,radial-gradient(ellipse at 30% 20%,#34406a,#1b2340 70%,#121830)}
+.photo::after{content:"";position:absolute;inset:0;background:var(--noise);opacity:.35;mix-blend-mode:overlay;pointer-events:none}
+.pbase{position:absolute;transform:rotate(-7deg);border-radius:8px;background:var(--c);background-image:linear-gradient(135deg,#fff5,#fff0 40%,#0000 70%,#0002),var(--noise);box-shadow:18px 26px 34px -8px #000c,0 0 0 1px #0003}
+.ptray{position:absolute;inset:4.5%;border-radius:5px;padding:4%;display:grid;gap:3.5%;background:linear-gradient(160deg,#4a2818,#1f0e06 60%,#2c160c);box-shadow:inset 0 0 0 2px #5a321e,inset 0 6px 10px #000c}
+.pcell{border-radius:22%;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 22%,#6a3d26 0,#2a140a 55%,#170904 80%);box-shadow:inset 0 0 0 1.5px #6b3f28,inset 4px 6px 8px #000c,inset -2px -3px 5px #8a5a3c55,0 1px 0 #ffffff14}
+.plid{position:absolute;transform:rotate(4deg);border-radius:6px;overflow:hidden;background:var(--c);box-shadow:-14px 26px 40px -6px #000d,inset -6px 0 0 #3a241926,inset 0 0 0 1px #fff4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;text-align:center}
+.plid::before{content:"";position:absolute;inset:0;background:var(--lp) 0 0/58px 48px;opacity:.16}
+.plid::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#fff7 0,#fff0 30%,#fff0 62%,#fff4 78%,#fff0 90%),var(--noise);mix-blend-mode:soft-light;pointer-events:none}
+.foil{filter:drop-shadow(0 1px 0 #5b3a0c66);background:linear-gradient(100deg,#8a5f12,#e9c56a 30%,#a17417 52%,#e6c062 74%,#80560e);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:1}
+.emb{position:relative;z-index:1;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#fffaf0cc;box-shadow:0 0 0 3px #d8b25a,0 0 0 6px #fffaf0aa,0 0 0 7px #b98b2e}
+.emb img{width:78%;height:78%;object-fit:contain}
+.plid .disp{font-size:clamp(20px,4.4vw,34px);letter-spacing:.04em}
+.plid small{font-size:clamp(10px,1.6vw,12px);letter-spacing:.06em}
+@media(max-width:600px){.pnote{display:none}}
+.pnote{position:absolute;left:7%;bottom:5%;z-index:1;font-size:clamp(9px,1.4vw,11px);text-align:left;line-height:1.3}
+.cho{width:88%;position:relative;line-height:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}.cho>img{width:100%;height:auto;display:block}
+.cho svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;filter:drop-shadow(.6px 1px .6px #0008)}
+
+.chw{filter:drop-shadow(1px 4px 3px #000c) drop-shadow(0 1px 1px #000a)}
+.wrp{width:86%;aspect-ratio:1;border-radius:18%;position:relative;display:grid;place-items:center;background:var(--c);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--c),#5b3424 25%),inset 0 0 0 5px #fff9,0 3px 4px #000a;overflow:hidden}
+.wrp img{width:74%;height:74%;object-fit:contain}
+.wrp::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff9 0,#fff0 32%,#fff0 64%,#fff5 80%,#fff0 92%),repeating-linear-gradient(90deg,#0000 0 3px,#3a241912 3px 4px);pointer-events:none}
+.mark{position:absolute;right:-6px;top:-10px;background:var(--honey);color:#3a2419;font-size:12px;font-weight:700;padding:1px 8px;border-radius:8px;white-space:nowrap;z-index:2}
+@media(max-width:480px){.b3{transform:scale(.8);margin:-30px auto}}
+.fcard{width:min(100%,420px);background:var(--paper);border-radius:18px;padding:14px 18px;font-size:15px}
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+.gside{background:#fffaf2;color:#3a2419;border-radius:10px;padding:18px;border:10px solid var(--c);box-shadow:0 14px 22px -10px #3a241977,0 1px 0 #0001}.gside:first-child{transform:rotate(-1.5deg)}.gside:last-child{transform:rotate(1.2deg)}.gside .hint{color:#86675a}
+.gside h3{font-size:20px;color:#5b3424;margin:6px 0}.gside ol{padding-left:1.2em;margin:8px 0 0}.gside li{margin:6px 0}
+.phone{width:min(100%,300px);background:#2b1c14;border-radius:34px;padding:12px}
+.screen{background:#fffaf5;color:#3a2419;border-radius:24px;padding:18px 16px;max-height:440px;overflow:auto;text-align:left;font-size:14px}
+.screen .letter{background:var(--c);font-size:14px;padding:12px 14px;margin-top:8px}
+.edit{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.edit button{min-height:40px}
+@media(max-width:600px){.guide{grid-template-columns:1fr}}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:10px 16px 40px}
+</style>
+<footer>MoodMate｜情緒陪伴與個人化送禮　·　問卷資料僅用於製作你的禮盒與優化口味推薦</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+
+/* ---------- 角色 ---------- */
+const CH={
+ huggy:{bg:'#f9d3dc',n:'Huggy 抱抱怪',e:'想念・關心他人',p:'暖心、親切',desc:'粉紅色的兔子抱抱怪，個性暖心又親切。想念一個人、想關心一個人的時候，它會替你張開雙手給對方一個擁抱。'},
+ brave:{bg:'#d9ecc4',n:'Brave 勇氣怪',e:'面對挑戰・新的開始',p:'勇敢、充滿活力',desc:'披著紅色披風的小恐龍，勇敢又充滿行動力。面對挑戰、迎接新的開始時，它會舉起拳頭替你加油。'},
+ sunny:{bg:'#fbe6a2',n:'Sunny 快樂怪',e:'開心・慶祝',p:'活潑、充滿好奇心',desc:'活潑又充滿好奇心的快樂怪，一開心就會跳起來，最喜歡陪你把好事好好慶祝一番。'},
+ bluey:{bg:'#d2e3f5',n:'Bluey 低落怪',e:'心情低落・想獨處',p:'溫柔、善於傾聽',desc:'抱著枕頭的低落怪，溫柔又善於傾聽。它不急著叫你開心，只是安靜地陪在你身邊。'},
+ lazy:{bg:'#e4d9f2',n:'Lazy 放空怪',e:'疲倦・想休息',p:'慵懶、幽默',desc:'慵懶又幽默的放空怪，總是趴著打瞌睡，提醒累壞的你：好好休息也是一件重要的事。'}
+};
+const RAT={huggy:.81,brave:.84,sunny:.74,bluey:.89,lazy:.7};
+function charSVG(k,w=90){return `<img class="mm" src="img/${k}.png" alt="${CH[k].n}" width="${w}" height="${Math.round(w*RAT[k])}" style="width:${w}px">`}
+/* hero scene：點角色換包裝 */
+let heroK='huggy';
+function drawHero(){const k=heroK,c=CH[k];let tiles='';
+ for(let r=0;r<3;r++)for(let cc=0;cc<4;cc++){const sp=r===1&&cc===2,x=140+cc*56,y=204+r*52;tiles+=`<image href="img/${k}.png" x="${x}" y="${y}" width="52" height="42"/>`+(sp?`<path transform="translate(${x+38},${y-4})" d="M8 0l2.4 5.6 6 .5-4.6 4 1.4 6-5.2-3.2-5.2 3.2 1.4-6L0 6.1l6-.5z" fill="#f4b648" stroke="#3a2419" stroke-width="1.4"/>`:'')}
+ const peek=(q,x,y,w,cl)=>`<g class="hk ${cl||''}${q===k?' on':''}" data-hk="${q}" role="button" tabindex="0" aria-label="換成 ${CH[q].n} 的包裝" aria-pressed="${q===k}"><ellipse cx="${x+w/2}" cy="${y+w*RAT[q]-4}" rx="${w*.36}" ry="7" fill="${q===k?'#d84a7044':'#5b342418'}"/><image href="img/${q}.png" x="${x}" y="${y}" width="${w}" height="${Math.round(w*RAT[q])}"/></g>`;
+ $('#scene').innerHTML=`<ellipse cx="250" cy="372" rx="210" ry="18" fill="#5b342422"/>
+ <rect x="122" y="180" width="256" height="186" rx="16" fill="${c.bg}"/>${tiles}<rect x="122" y="180" width="256" height="186" rx="16" fill="none" stroke="#5b3424" stroke-width="5"/>
+ <rect x="110" y="146" width="280" height="44" rx="12" fill="#5b3424"/><rect x="110" y="146" width="280" height="10" rx="5" fill="#fff" opacity=".12"/>
+ <rect x="236" y="146" width="28" height="222" fill="#d84a70"/><rect x="236" y="146" width="6" height="222" fill="#fff" opacity=".2"/>
+ <path d="M250 146c-40-46-78-20-54 0zM250 146c40-46 78-20 54 0z" fill="#e2557a" stroke="#b83a5c" stroke-width="3"/><circle cx="250" cy="144" r="11" fill="#b83a5c"/>
+ ${peek('sunny',0,40,130,'float')}${peek('brave',368,48,128,'float')}${peek('bluey',2,236,116)}${peek('lazy',376,262,124)}${peek('huggy',190,2,118,'float')}
+ <text x="250" y="396" text-anchor="middle" font-size="13" fill="#86675a" font-family="Noto Sans TC,sans-serif">${esc(c.n)} 款包裝｜點旁邊的角色換換看，找找戴星星的那隻</text>`;}
+drawHero();
+const pickHero=e=>{const g=e.target.closest('[data-hk]');if(!g)return;heroK=g.dataset.hk;drawHero();const n=$(`[data-hk="${heroK}"]`);n&&n.focus({preventScroll:true})};
+$('#scene').addEventListener('click',pickHero);
+$('#scene').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickHero(e)}});
+
+/* ---------- 狀態 ---------- */
+const blank=()=>({occ:'',rel:'',scene:'',emos:[],feel:'',heart:'',status:'',style:'',interest:'',g:{cocoa:[],sweet:[],flavor:[],texture:[]},name:'',date:'',memory:'',wish:'',from:'',char:'',story:'',blessing:'',t:{cocoa:'',sweet:'',flavors:[],texture:''},box:'',ship:{name:'',phone:'',addr:'',date:'',note:''},agree:false});
+const arr=v=>Array.isArray(v)?v:(v?[v]:[]);
+let S=blank(),step=0,mode='home',R=null;
+try{const d=JSON.parse(localStorage.getItem('mm-draft')||'null');if(d&&d.S){S=Object.assign(blank(),d.S);for(const q in S.g)S.g[q]=arr(S.g[q]);step=d.step||0}}catch(e){}
+const save=()=>{try{localStorage.setItem('mm-draft',JSON.stringify({S,step}))}catch(e){}};
+
+const O={
+ occ:['生日','紀念日','節慶','謝謝你','鼓勵打氣','安慰陪伴','道歉和好','想念你','慶祝成就','沒有理由，就是想送'],
+ rel:['伴侶','好朋友','家人','同事','同學','其他'],
+ emos:['感謝','祝福','鼓勵','陪伴','歉意','想念','愛','以你為榮'],
+ feel:['被擁抱','充滿勇氣','開心','被理解','放鬆'],
+ status:['忙碌疲憊','有點低潮','迎接新挑戰','一切順利','剛完成一件大事','不太確定'],
+ style:['安靜內斂','活潑外向','幽默搞笑','溫柔細膩'],
+ cocoa:['柔和','平衡','濃郁'],sweet:['低甜','適中','偏甜'],
+ flavor:['果香','花香','堅果','焦糖','咖啡烘焙','香料'],texture:['滑順綿密','酥脆有層次','柔軟夾心']
+};
+const W={ /* 推薦權重：huggy brave sunny bluey lazy */
+ '生日':[0,0,3,0,0],'紀念日':[2,0,2,0,0],'節慶':[0,0,3,0,0],'謝謝你':[2,0,2,0,0],'鼓勵打氣':[0,4,0,0,0],'安慰陪伴':[3,0,0,3,0],'道歉和好':[3,0,0,1,0],'想念你':[3,0,0,1,0],'慶祝成就':[0,1,4,0,0],'沒有理由，就是想送':[1,0,1,0,1],
+ '感謝':[1,0,1,0,0],'祝福':[0,0,1,0,0],'鼓勵':[0,2,0,0,0],'陪伴':[2,0,0,1,0],'歉意':[1,0,0,1,0],'想念':[1,0,0,0,0],'愛':[1,0,1,0,0],'以你為榮':[0,1,1,0,0],
+ '被擁抱':[4,0,0,0,0],'充滿勇氣':[0,4,0,0,0],'開心':[0,0,4,0,0],'被理解':[1,0,0,4,0],'放鬆':[0,0,0,0,4],
+ '忙碌疲憊':[1,0,0,0,3],'有點低潮':[1,0,0,3,0],'迎接新挑戰':[0,3,0,0,0],'一切順利':[0,0,2,0,0],'剛完成一件大事':[0,0,2,0,2]
+};
+const KEYS=['huggy','brave','sunny','bluey','lazy'];
+function recommend(){const sc=[0,0,0,0,0];[S.occ,...S.emos,S.feel,S.status].forEach(x=>(W[x]||[]).forEach((v,i)=>sc[i]+=v));const i=sc.indexOf(Math.max(...sc));return Math.max(...sc)?KEYS[i]:'huggy'}
+
+/* ---------- 共用元件 ---------- */
+const get=k=>k.split('.').reduce((o,p)=>o[p],S);
+const put=(k,v)=>{const p=k.split('.');const last=p.pop();p.reduce((o,x)=>o[x],S)[last]=v};
+function chips(key,opts,multi=0){const v=get(key);return `<div class="chips" data-k="${key}" data-m="${multi}">${opts.map(o=>`<button type="button" class="chip" aria-pressed="${multi?v.includes(o):v===o}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+const txt=(key,ph,area)=>area?`<textarea data-t="${key}" placeholder="${esc(ph)}">${esc(get(key))}</textarea>`:`<input type="text" data-t="${key}" value="${esc(get(key))}" placeholder="${esc(ph)}">`;
+const prog=()=>`<div class="prog" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><div class="stepn">第 ${step+1} 步，共 ${STEPS.length} 步｜${STEPS[step].t}</div>`;
+const nav=(nextLabel='下一步')=>`<div class="err" id="err"></div><div class="nav"><button class="btn ghost" data-a="back">${step?'上一步':'回首頁'}</button><button class="btn pink" data-a="next">${nextLabel}</button></div>`;
+const guessOpts=k=>[...O[k],'不確定'];
+
+/* ---------- 送禮者步驟 ---------- */
+const STEPS=[
+ {t:'送禮情境',need:()=>S.occ&&S.rel?'':'請選擇送禮原因與你們的關係',h:()=>`<h2>這份禮物，是為了什麼呢？</h2><p class="lede">先告訴我們送禮的背景，讓 MoodMate 理解這次的故事。</p>
+  <div class="q"><div class="ql">送禮原因</div>${chips('occ',O.occ)}</div>
+  <div class="q"><div class="ql">你們的關係</div>${chips('rel',O.rel)}</div>
+  <div class="q"><label>有特別的場合或背景嗎？ <small>選填</small></label>${txt('scene','例如：他剛換工作、我們要分隔兩地一陣子')}</div>`},
+ {t:'你的心意',need:()=>S.emos.length&&S.feel?'':'請至少選一種想傳達的情感，以及希望他感受到的情緒',h:()=>`<h2>你想把什麼心意放進盒子裡？</h2><p class="lede">這會決定禮物的情緒主題。</p>
+  <div class="q"><div class="ql">想傳達的情感 <small>最多 3 個</small></div>${chips('emos',O.emos,3)}</div>
+  <div class="q"><div class="ql">打開禮物時，希望他感受到</div>${chips('feel',O.feel)}</div>
+  <div class="q"><label>有什麼心裡話想說嗎？ <small>選填，我們會幫你潤飾成祝福</small></label>${txt('heart','想說但一直沒說出口的話',1)}</div>`},
+ {t:'認識收禮者',need:()=>S.status?'':'請選擇他最近的狀態',h:()=>`<h2>跟我們聊聊他吧</h2><p class="lede">越了解他，角色與故事就越貼近他。</p>
+  <div class="q"><div class="ql">他最近的生活狀態</div>${chips('status',O.status)}</div>
+  <div class="q"><div class="ql">他的互動風格 <small>選填</small></div>${chips('style',O.style)}</div>
+  <div class="q"><label>興趣或已知的喜好 <small>選填</small></label>${txt('interest','例如：愛爬山、喜歡貓、每天一杯拿鐵')}</div>
+  <div class="q"><div class="ql">猜猜他的巧克力口味 <small>可複選</small></div><p class="hint" style="margin-top:0">憑直覺就好，每一項都可以多選！不過猜越多、猜中時拿到的分數越少。收到禮物後，他會做一份味覺測驗，看看你有多了解他的味蕾。</p>
+   <div class="range"><span>可可濃郁度</span>${chips('g.cocoa',guessOpts('cocoa'),9)}<span>甜度</span>${chips('g.sweet',guessOpts('sweet'),9)}<span>喜歡的風味</span>${chips('g.flavor',guessOpts('flavor'),9)}<span>口感</span>${chips('g.texture',guessOpts('texture'),9)}</div></div>`},
+ {t:'專屬內容',need:()=>S.name.trim()?'':'請填寫收禮者的名字或暱稱',h:()=>`<h2>讓這份禮物只屬於他</h2><p class="lede">這些內容會出現在他掃描 QR Code 後看到的專屬頁面。</p>
+  <div class="q"><label>收禮者的名字或暱稱</label>${txt('name','例如：小晴')}</div>
+  <div class="q"><label>特別的日期 <small>選填</small></label><input type="date" data-t="date" value="${esc(S.date)}"></div>
+  <div class="q"><label>你們的共同回憶 <small>選填</small></label>${txt('memory','例如：大二那年一起在圖書館熬夜到閉館',1)}</div>
+  <div class="q"><label>想寫給他的祝福 <small>選填，可以很短</small></label>${txt('wish','例如：辛苦了，記得好好吃飯',1)}</div>
+  <div class="q"><label>署名</label>${txt('from','例如：阿澄')}</div>`},
+ {t:'角色與故事',need:()=>S.char&&S.story.trim()&&S.blessing.trim()?'':'請選擇角色，並產生或填寫故事與祝福',h:()=>{const r=recommend();if(!S.char)S.char=r;return `<h2>選一隻 MoodMate 陪伴他</h2><p class="lede">根據你的回答，我們推薦了一隻角色，你也可以自己挑。</p>
+  <div class="chars" data-k="char">${KEYS.map(k=>`<button type="button" class="ch" aria-pressed="${S.char===k}" data-c="${k}">${k===r?'<span class="rec">推薦</span>':''}${charSVG(k)}<b>${CH[k].n.split(' ')[1]}</b><span>${CH[k].e}</span></button>`).join('')}</div>
+  <div class="why" id="why"><b>${esc(CH[S.char].n)}</b>｜心情：${esc(CH[S.char].e)}｜性格：${esc(CH[S.char].p)}<br>${esc(CH[S.char].desc)}</div>
+  <div class="q"><div class="nav" style="margin:0;align-items:center"><div class="ql" style="margin:0">角色故事與祝福</div><button class="btn ghost" data-a="gen" id="genBtn">${S.story?'重新生成':'幫我生成'}</button></div><p class="hint" id="genNote">會根據角色個性與你的心意產生一段故事和祝福，你可以自由修改。</p></div>
+  <div class="q"><label for="st">角色陪伴故事</label><textarea id="st" data-t="story" style="min-height:150px" placeholder="按「幫我生成」，或自己寫下這隻角色的故事">${esc(S.story)}</textarea></div>
+  <div class="q"><label for="bl">專屬祝福</label><textarea id="bl" data-t="blessing" placeholder="給 ${esc(S.name)} 的祝福">${esc(S.blessing)}</textarea></div>`}},
+ {t:'巧克力風味',need:()=>{const c=check();return !c.ok?c.msg:S.t.flavors.length?'':'請至少選一種風味'},h:()=>{if(!S.t.cocoa)recTaste();const c=check();return `<h2>調一盒他會喜歡的巧克力</h2><p class="lede">已依照你對他口味的猜測先推薦一組，你可以再微調。</p>
+  <div class="why">推薦組合：<b>${esc(S.t.cocoa)}・${esc(S.t.sweet)}・${esc(S.t.flavors.join(' + '))}・${esc(S.t.texture)}</b> <button class="chip" style="min-height:36px;margin-left:6px" data-a="retaste">恢復推薦</button></div>
+  <div class="q"><div class="ql">① 可可濃郁度</div>${chips('t.cocoa',O.cocoa)}</div>
+  <div class="q"><div class="ql">② 甜度</div>${chips('t.sweet',O.sweet)}</div>
+  <div class="q"><div class="ql">③ 風味 <small>最多 2 種</small></div>${chips('t.flavors',O.flavor,2)}</div>
+  <div class="q"><div class="ql">④ 口感</div>${chips('t.texture',O.texture)}</div>
+  <div class="${c.ok?'ok':'bad'}">${c.ok?'配方檢查通過：這個組合在我們已驗證的配方範圍內。':esc(c.msg)}</div>`}},
+ {t:'禮盒與收件',need:()=>!S.box?'請選擇禮盒規格':!(S.ship.name.trim()&&S.ship.phone.trim()&&S.ship.addr.trim())?'請填寫收件人、電話與地址':!S.agree?'請勾選同意資料使用說明':'',h:()=>`<h2>最後，選個禮盒</h2><p class="lede">每顆巧克力都是 ${esc(CH[S.char].n)} 的造型，並用同款角色包裝紙獨立包裝。</p>
+  <div class="boxes">${[['4','MoodMate Mini','日常關心、簡單祝福、初次體驗',2],['9','MoodMate Gift Box','生日、節慶、紀念日及重要送禮',3]].map(([v,n,d,g])=>`<button type="button" class="bx" data-box="${v}" aria-pressed="${S.box===v}"><b>${v} 入｜${n}</b><div class="dots" style="grid-template-columns:repeat(${g},18px)">${'<i></i>'.repeat(+v)}</div><span class="hint">${d}</span></button>`).join('')}</div>
+  <div class="q"><label>收件人姓名</label>${txt('ship.name','')}</div>
+  <div class="q"><label>聯絡電話</label><input type="tel" data-t="ship.phone" value="${esc(S.ship.phone)}"></div>
+  <div class="q"><label>收件地址</label>${txt('ship.addr','')}</div>
+  <div class="q"><label>希望到貨日 <small>選填</small></label><input type="date" data-t="ship.date" value="${esc(S.ship.date)}"></div>
+  <div class="q"><label>給店家的備註 <small>選填</small></label>${txt('ship.note','例如：請不要放價格單')}</div>
+  <div class="q"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="agree" ${S.agree?'checked':''} style="width:22px;height:22px;margin-top:3px;flex:none">我同意 MoodMate 使用本問卷內容製作禮盒；收禮者完成味覺測驗後，經其同意的口味資料將用於優化推薦。收件資料只有店家看得到。</label></div>`},
+ {t:'預覽禮物',need:()=>'',h:()=>preview()}
+];
+
+/* ---------- 禮物預覽 ---------- */
+let pv='box',peeled=false;
+function layout(n){const t=S.t,f=t.flavors.length?t.flavors:['堅果'];
+ const cyc={濃郁:['dark','dark','milk','dark'],平衡:['dark','milk','milk','dark'],柔和:['milk','white','milk','milk']}[t.cocoa]||['dark','milk'];
+ return Array.from({length:n},(_,i)=>{let shade=cyc[i%cyc.length];if(t.sweet==='偏甜'&&i%3===1)shade='white';if(t.sweet==='低甜'&&shade==='white')shade='milk';
+  return{shade,flavor:f[i%f.length],wrap:i===n-1}})}
+function deco(d,i){let seed=(i+3)*9301;const r=()=>((seed=(seed*16807)%2147483647)%1000)/1000,P=(m,fn)=>Array.from({length:m},fn).join('');
+ const light=d.shade==='white',dz=light?'#3d1d0f':'#f3e6cc';
+ const top=(fn,m)=>P(m,()=>fn(24+r()*52,60+r()*24));
+ const g={
+  '果香':top((x,y)=>`<circle cx="${x}" cy="${y}" r="${1.2+r()*1.6}" fill="${r()>.5?'#b81f45':'#d94a70'}"/>`,8),
+  '花香':top((x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1.8" transform="rotate(${r()*180} ${x} ${y})" fill="${r()>.5?'#f2a7c0':'#c98bd6'}"/>`,7),
+  '堅果':top((x,y)=>`<path d="M${x} ${y}l${2+r()*3} ${-1-r()*2}l${2+r()*2} ${2+r()*2}l${-3} ${2}z" fill="#d8b07a" stroke="#9c6b35" stroke-width=".5"/>`,6),
+  '焦糖':`<path d="M18 70${P(6,(_,j)=>`L${26+j*11} ${j%2?64:76}`)}" stroke="#d08a36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`,
+  '咖啡烘焙':`<g transform="translate(62 74) rotate(-20)"><ellipse rx="7" ry="5" fill="#2a1208" stroke="#120602" stroke-width=".8"/><path d="M-6 0q6-2 12 0" stroke="#7a4a2c" stroke-width="1.1" fill="none"/></g>`+top((x,y)=>`<circle cx="${x}" cy="${y}" r=".8" fill="#4a2414"/>`,14),
+  '香料':top((x,y)=>`<circle cx="${x}" cy="${y}" r="${.6+r()*1}" fill="#a0522d"/>`,16)
+ }[d.flavor]||'';
+ const drizzle=i%4===2?`<path d="M10 86${P(7,(_,j)=>`Q${16+j*12} ${j%2?80:92} ${22+j*12} 86`)}" stroke="${dz}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:'';
+ const gold=i%3===0?top((x,y)=>`<path d="M${x} ${y}l2 -1 1 2 -2 1z" fill="#e8c35a"/>`,4):'';
+ return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${i%2===0?g:''}${drizzle}${gold}</svg>`}
+const MAR={huggy:'147/164',brave:'172/171',sunny:'152/176',bluey:'146/163',lazy:'198/139'};
+const NOISE=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .5 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')}")`;
+const BOW=`<svg class="bow" viewBox="0 0 150 124" aria-hidden="true"><defs><linearGradient id="bw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f58ca6"/><stop offset=".55" stop-color="#d84a70"/><stop offset="1" stop-color="#9e2b4b"/></linearGradient></defs><path d="M68 66l-30 54 14-2 8 6 16-52zM82 66l30 54-14-2-8 6-16-52z" fill="#b8365a"/><path d="M75 62C52 20 6 22 10 52c3 22 40 22 65 10zM75 62c23-42 69-40 65-10-3 22-40 22-65 10z" fill="url(#bw)" stroke="#8f2443" stroke-width="2"/><path d="M24 44c14-12 32-6 44 10M126 44c-14-12-32-6-44 10" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="63" y="50" width="24" height="24" rx="8" fill="#c63d63" stroke="#8f2443" stroke-width="2"/><rect x="67" y="53" width="8" height="6" rx="3" fill="#fff" opacity=".4"/></svg>`;
+const STAR='<svg class="star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.6 6 6.4.6-4.9 4.3 1.5 6.3L10 14.8 4.4 18.2l1.5-6.3L1 7.6 7.4 7z" fill="#f4b648" stroke="#3a2419" stroke-width="1.3"/></svg>';
+function qr(){let r='',seed=7;const rnd=()=>(seed=seed*16807%2147483647)%3===0;
+ for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7,fin=f(0,0)||f(14,0)||f(0,14);
+  let on;if(fin){const cx=x<7?3:17,cy=y<7?3:17,d=Math.max(Math.abs(x-cx),Math.abs(y-cy));on=d!==2}else on=rnd();
+  if(on)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ return `<svg viewBox="-1 -1 23 23" width="58" height="58" fill="#3a2419" role="img" aria-label="QR Code 示意">${r}</svg>`}
+function pvBody(){const k=S.char,c=CH[k],n=+S.box||4,nm=esc(S.name||'他');
+ const pat=(n,sp=-1)=>`<div class="pat">${Array.from({length:n},(_,i)=>i===sp?`<button class="tile sp" data-a="peel" aria-label="掀開特殊角色貼紙">${peeled?`<span class="peel">${qr()}</span>`:''}<img src="img/${k}.png" alt="">${STAR}</button>`:`<span class="tile"><img src="img/${k}.png" alt=""></span>`).join('')}</div>`;
+ if(pv==='box')return `<div class="b3" style="--c:${c.bg};--noise:${NOISE}"><div class="gsh"></div><div class="cube">
+  <div class="f top">${pat(12)}<div class="rv"></div><div class="rh"></div>${BOW}</div>
+  <div class="f side"><div class="lband"></div>${pat(6)}<div class="rv"></div></div>
+  <div class="f front"><div class="lband"><b>MoodMate</b><b>${n===9?'Gift Box':'Mini'}</b></div>${pat(8,6)}<div class="rv"></div></div></div></div>
+  <p class="hint" style="text-align:center;margin:0">外盒印滿 ${esc(c.n)}，正面有一隻戴著星星。${peeled?'貼紙掀開了！收禮者掃描 QR Code 就能看到你的心意（QR Code 為示意）。':'點那隻戴星星的角色，模擬掀開貼紙。'}</p>`;
+ if(pv==='open'){const nine=n===9,cols=nine?3:2,L=layout(n);
+  const base=nine?'left:3%;top:9%;width:57%;height:80%':'left:6%;top:20%;width:48%;height:58%';
+  const lid=nine?'right:2%;top:5%;width:44%;height:88%':'right:4%;top:16%;width:42%;height:66%';
+  return `<div class="photo" style="--c:${c.bg};--noise:${NOISE}" role="img" aria-label="打開的 MoodMate 禮盒，盒蓋靠在一旁，托盤裡是 ${n} 顆 ${esc(c.n)} 造型巧克力">
+   <div class="pbase" style="${base}"><div class="ptray" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${cols},minmax(0,1fr))">${L.map((d,i)=>`<div class="pcell">${d.wrap?`<span class="wrp" style="--c:${c.bg};width:80%"><img src="img/${k}.png" alt=""></span>`:`<span class="chw ${d.shade}" style="width:100%;display:grid;place-items:center;--m:url(img/${k}-${d.shade}.png)"><span class="cho"><img src="img/${k}-${d.shade}.png" alt="">${deco(d,i)}</span></span>`}</div>`).join('')}</div></div>
+   <div class="plid" style="${lid};--lp:url(img/${k}.png)"><span class="emb">${`<img src="img/${k}.png" alt="">`}</span><span class="disp foil">MoodMate</span><small class="foil">${esc(c.n)}</small>${nine?'<span class="pnote foil">CHARACTER CHOCOLATES<br>GIFT BOX · 9 PCS</span>':''}</div>
+  </div>
+  <p class="hint" style="text-align:center;margin:0">每顆巧克力都會用 ${esc(c.n.split(' ')[1])}包裝紙獨立包裝（右下角那顆），這裡拆開讓你看看本體。巧克力顏色與表面裝飾會跟著你選的濃郁度、甜度與風味變化。</p>
+  <div class="fcard"><b>這盒的味道</b>｜${n} 顆角色造型巧克力<br>可可濃郁度：${esc(S.t.cocoa)}　甜度：${esc(S.t.sweet)}<br>風味：${esc(S.t.flavors.join(' + '))}　口感：${esc(S.t.texture)}</div>`}
+ if(pv==='guide')return `<div class="guide" style="--c:${c.bg}"><div class="gside"><span class="stepn">正面｜角色介紹</span>${charSVG(k,110)}<h3>${esc(c.n)}</h3><p style="margin:0">心情：${esc(c.e)}<br>性格：${esc(c.p)}</p><p class="hint">${esc(c.desc)}</p></div>
+  <div class="gside"><span class="stepn">背面｜開箱任務</span><h3>找到與眾不同的那一隻</h3><ol><li>仔細看看外盒上的 ${esc(c.n.split(' ')[0])}，有一隻戴著星星。</li><li>輕輕掀開它的貼紙，找到 QR Code。</li><li>掃描 QR Code，打開 ${esc(S.from||'送禮者')} 留給你的故事與祝福。</li><li>完成味覺小測驗，看看對方有多了解你的味蕾。</li></ol></div></div>`;
+ return `<div class="phone"><div class="screen" style="--c:${c.bg}">${charSVG(k,120)}<p class="stepn" style="text-align:center;margin:6px 0 0">給 ${nm} 的 MoodMate</p><b>${esc(c.n)} 的故事</b><div class="letter">${esc(S.story)}</div><b style="display:block;margin-top:12px">送你的人想說</b><div class="letter">${esc(S.blessing)}</div><p class="hint" style="text-align:center">看完後可以做味覺測驗，生成你的味覺肖像</p></div></div>`}
+function preview(){const T=[['box','外盒'],['open','打開禮盒'],['guide','角色說明書'],['page','掃碼後的專屬頁面']];
+ return `<h2>先看看你的禮物</h2><p class="lede">確認無誤就可以送出了。畫面為示意，實際成品會依印刷與製作微調。</p>
+ <div class="pvt" role="tablist">${T.map(([v,l])=>`<button role="tab" data-pv="${v}" aria-selected="${pv===v}">${l}</button>`).join('')}</div>
+ <div class="stage" id="stage">${pvBody()}</div>
+ <dl class="sum" style="margin-top:20px"><dt>送給</dt><dd>${esc(S.name)}（${esc(S.rel)}・${esc(S.occ)}）</dd><dt>情緒角色</dt><dd>${esc(CH[S.char].n)}</dd><dt>禮盒</dt><dd>${esc(S.box)} 入｜寄到 ${esc(S.ship.name)}</dd></dl>
+ <div class="edit"><span class="hint" style="margin:0;align-self:center">想修改：</span>${[[3,'專屬內容'],[4,'角色與故事'],[5,'巧克力風味'],[6,'禮盒與收件']].map(([i,l])=>`<button class="chip" data-jump="${i}">${l}</button>`).join('')}</div>`}
+
+/* ---------- 風味推薦與檢查 ---------- */
+const PAIR={'果香':'焦糖','花香':'果香','堅果':'焦糖','焦糖':'堅果','咖啡烘焙':'堅果','香料':'焦糖'};
+function recTaste(){const g=S.g,pick=(k,d)=>{const v=arr(g[k]).filter(x=>O[k].includes(x)).sort((a,b)=>O[k].indexOf(a)-O[k].indexOf(b));return v.length?v[Math.floor((v.length-1)/2)]:d};
+ const fl=arr(g.flavor).filter(x=>O.flavor.includes(x)).slice(0,2);
+ S.t={cocoa:pick('cocoa','平衡'),sweet:pick('sweet','適中'),flavors:fl.length===2?fl:fl.length?[fl[0],PAIR[fl[0]]]:['堅果','焦糖'],texture:pick('texture','滑順綿密')};
+ if(check&&!check().ok&&fl.length===2)S.t.flavors=[fl[0],PAIR[fl[0]]];
+ if(S.t.flavors.includes('咖啡烘焙')&&S.t.cocoa==='柔和')S.t.cocoa='平衡';}
+const RULES=[
+ [t=>t.flavors.includes('花香')&&t.flavors.includes('咖啡烘焙'),'花香細緻，會被咖啡烘焙的苦韻蓋過，請擇一。'],
+ [t=>t.flavors.includes('花香')&&t.flavors.includes('香料'),'花香與香料的香氣會互相干擾，目前沒有驗證過的配方。'],
+ [t=>t.flavors.includes('咖啡烘焙')&&t.cocoa==='柔和','咖啡烘焙需要「平衡」以上的可可濃郁度才撐得住。'],
+ [t=>t.cocoa==='濃郁'&&t.sweet==='偏甜'&&t.texture==='柔軟夾心','濃郁 × 偏甜 × 柔軟夾心目前無法穩定量產，建議調整甜度或口感。']
+];
+function check(){for(const [f,m] of RULES)if(f(S.t))return{ok:false,msg:m};return{ok:true}}
+
+/* ---------- AI 故事 ---------- */
+/* ---------- 後端：Google 試算表（Apps Script）---------- */
+/* 部署 Apps Script 後，把網址貼在這裡。留空時只會存在這台裝置的瀏覽器（展示用）。 */
+const API_URL='';
+let sample=null;
+const LOCAL_KEY='mm-orders';
+const localOrders=()=>{try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')}catch(e){return{}}};
+const saveLocal=o=>{try{const all=localOrders();all[o.code]=o;localStorage.setItem(LOCAL_KEY,JSON.stringify(all))}catch(e){}};
+async function api(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error)throw new Error(j.error);return j}
+async function apiCreate(order,shipping){if(!API_URL){saveLocal(order);return false}await api({action:'create',order,shipping});saveLocal(order);return true}
+async function apiGet(code){if(API_URL){const j=await api({action:'get',code});if(j.order)return j.order}return localOrders()[code]||null}
+async function apiReceiver(code,receiver){const all=localOrders();if(all[code]){all[code].receiver=receiver;try{localStorage.setItem(LOCAL_KEY,JSON.stringify(all))}catch(e){}}
+ if(API_URL)await api({action:'receiver',code,receiver})}
+function template(){const c=CH[S.char],n=S.name||'你';
+ const lines={huggy:`${n}，抱抱怪豎起粉紅色的長耳朵，從盒子裡蹦出來，張開雙手說：「有人很想你，所以派我來給你一個大大的擁抱。」`,brave:`${n}，勇氣怪甩了甩紅色披風，舉起小拳頭大喊：「下一步一定可以的！」它不保證路很平，但保證每一步都陪你走。`,sunny:`${n}，快樂怪一打開盒子就開始發光，它是專程來跟你一起慶祝的——因為你值得把好消息再放大一點。`,bluey:`${n}，低落怪抱著它的小枕頭，不會叫你馬上振作。它只是安靜坐在你旁邊，告訴你：難過也沒關係，我在這裡。`,lazy:`${n}，放空怪趴在盒子裡打了個大大的哈欠：「今天就先什麼都不做吧。」吃一顆巧克力、發一下呆，也是在照顧自己。`}[S.char];
+ const mem=S.memory?`\n\n它還偷偷知道一件事：${S.memory}。那些日子，是送你這盒禮物的人一直放在心上的回憶。`:'';
+ const bl=`${n}：\n${S.wish||S.heart||'想把這份心意交給你。'}${S.date?`\n（${S.date}）`:''}\n希望這盒 ${c.n.split(' ')[1]} 陪你${({被擁抱:'被好好抱著',充滿勇氣:'更有勇氣',開心:'開心一整天',被理解:'感覺被理解',放鬆:'好好放鬆'})[S.feel]||'度過每一天'}。\n—— ${S.from||'愛你的我'}`;
+ return{story:lines+mem,blessing:bl}}
+async function gen(){const b=$('#genBtn'),note=$('#genNote');b.disabled=true;
+ if(sample){note.textContent='MoodMate 正在寫故事…';
+  try{const p=`你是 MoodMate 的文案師，請用繁體中文、溫暖口吻，為一盒情緒角色巧克力寫內容。只回傳 JSON：{"story":"角色陪伴故事，120-180字，以角色視角陪伴收禮者","blessing":"潤飾後的祝福，60-100字，開頭稱呼收禮者、結尾署名"}。
+角色：${CH[S.char].n}（心情：${CH[S.char].e}；性格：${CH[S.char].p}；${CH[S.char].desc}）
+送禮原因：${S.occ}；關係：${S.rel}；背景：${S.scene||'無'}
+想傳達：${S.emos.join('、')}；希望他感受到：${S.feel}；心裡話：${S.heart||'無'}
+收禮者：${S.name}；近況：${S.status}；個性：${S.style||'未知'}；興趣：${S.interest||'未知'}
+特別日期：${S.date||'無'}；共同回憶：${S.memory||'無'}；送禮者原本的祝福：${S.wish||'無'}；署名：${S.from||'不署名'}`;
+   const r=await sample.json(p);if(r&&r.story){S.story=String(r.story);S.blessing=String(r.blessing||'');save();render();return}}catch(e){}
+  note.textContent='AI 暫時無法使用，已先用範本產生，你可以自行修改。'}
+ const t=template();S.story=t.story;S.blessing=t.blessing;save();render();}
+
+/* ---------- 完成頁 ---------- */
+const code=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+async function submit(){const btn=document.querySelector('[data-a=next]');btn.disabled=true;btn.textContent='送出中…';
+ const c=code(),{ship,agree,...gift}=S;gift.code=c;gift.createdAt=new Date().toLocaleString('zh-TW');let saved=false;
+ let failed=false;try{saved=await apiCreate(gift,{...ship,box:S.box,code:c,createdAt:gift.createdAt})}catch(x){failed=true}
+ if(failed){btn.disabled=false;btn.textContent='送出訂單';err('送出失敗，請檢查網路後再試一次。');return}
+ R={gift,saved};mode='done';try{localStorage.setItem('mm-last',JSON.stringify(gift));localStorage.removeItem('mm-draft')}catch(e){}render()}
+function done(){const g=R.gift;return `<div style="text-align:center">${charSVG(g.char,120)}<h2>禮盒訂單已${R.saved?'送出':'完成'}！</h2>
+ <p class="lede">${R.saved?'我們收到你的心意了。這是禮物碼，會印在特殊角色貼紙下的 QR Code 裡：':'目前是展示模式，訂單只存在這台裝置上。禮物碼：'}</p><div class="code">${esc(g.code)}</div><p class="hint">收禮者專屬連結：<br><code id="rlink">${esc(location.href.split('#')[0]+'#'+g.code)}</code></p></div>
+ <dl class="sum"><dt>送禮情境</dt><dd>${esc(g.occ)}・${esc(g.rel)}</dd><dt>情緒角色</dt><dd>${esc(CH[g.char].n)}</dd><dt>收禮者</dt><dd>${esc(g.name)}</dd><dt>巧克力</dt><dd>${esc(g.t.cocoa)}・${esc(g.t.sweet)}・${esc(g.t.flavors.join(' + '))}・${esc(g.t.texture)}</dd><dt>禮盒</dt><dd>${g.box} 入</dd></dl>
+ <div class="nav"><button class="btn ghost" data-a="copy">複製訂單摘要</button><button class="btn ghost" data-a="clink">複製收禮者連結</button><button class="btn pink" data-a="preview">預覽收禮者開箱</button></div><div class="err" id="err"></div>`}
+const summary=g=>`MoodMate 訂單 ${g.code}\n送禮原因：${g.occ}｜關係：${g.rel}\n角色：${CH[g.char].n}\n收禮者：${g.name}\n巧克力：${g.t.cocoa}/${g.t.sweet}/${g.t.flavors.join('+')}/${g.t.texture}\n禮盒：${g.box}入\n\n【故事】\n${g.story}\n\n【祝福】\n${g.blessing}\n\n【收件】${S.ship.name} ${S.ship.phone} ${S.ship.addr} ${S.ship.date}\n備註：${S.ship.note}`;
+
+/* ---------- 收禮者 ---------- */
+let G=null,rs=0,A={};
+const RQ=[
+ {k:'cocoa',q:'咬下一口巧克力，你希望可可的味道是…',o:[['柔和','輕輕的，像熱可可'],['平衡','剛剛好，有可可香也不苦'],['濃郁','越濃越好，喜歡微苦的尾韻']]},
+ {k:'sweet',q:'說到甜，你是哪一派？',o:[['低甜','一點點甜就夠了'],['適中','正常甜，不膩就好'],['偏甜','甜食就是要甜！']]},
+ {k:'flavor',q:'下午茶時間，最先伸手拿的是…',o:[['果香','莓果塔'],['花香','玫瑰或伯爵茶點心'],['堅果','榛果或杏仁餅乾'],['焦糖','焦糖布丁'],['咖啡烘焙','一杯拿鐵配提拉米蘇'],['香料','肉桂捲']]},
+ {k:'texture',q:'最讓你滿足的口感是…',o:[['滑順綿密','在嘴裡慢慢化開'],['酥脆有層次','咔滋一聲很過癮'],['柔軟夾心','咬開有流心驚喜']]}
+];
+function recvHome(){return `<h2>打開你的 MoodMate</h2><p class="lede">掀開盒子上那隻與眾不同的角色貼紙，掃描 QR Code，或輸入貼紙下的禮物碼。</p>
+ <div class="q"><label for="gc">禮物碼</label><input type="text" id="gc" placeholder="例如：K7MQ2P" style="text-transform:uppercase;letter-spacing:.15em" maxlength="6"></div>
+ <div class="err" id="err"></div><div class="nav"><button class="btn ghost" data-a="home">回首頁</button><button class="btn pink" data-a="open">解鎖驚喜</button></div>`}
+function recv(){const c=CH[G.char];
+ if(rs===0)return `<div style="text-align:center">${charSVG(G.char,140)}<p class="stepn">陪伴你的是</p><h2>${esc(c.n)}</h2><p class="lede">${esc(c.desc)}</p></div>
+  <h3 style="font-size:22px;margin:20px 0 10px;color:var(--cocoa)">它的故事</h3><div class="letter">${esc(G.story)}</div>
+  <h3 style="font-size:22px;margin:22px 0 10px;color:var(--cocoa)">送你的人想說</h3><div class="letter">${esc(G.blessing)}</div>
+  <div class="nav"><span></span><button class="btn pink" data-a="quiz">來測測你的味覺肖像</button></div>`;
+ if(rs<=4){const Q=RQ[rs-1];return `<div class="prog">${RQ.map((_,i)=>`<i class="${i<rs?'on':''}"></i>`).join('')}</div><div class="stepn">味覺測驗 ${rs} / 4</div><h2>${Q.q}</h2>
+  <div style="display:grid;gap:10px;margin-top:18px">${Q.o.map(([v,d])=>`<button class="bx" data-ans="${esc(v)}" aria-pressed="${A[Q.k]===v}"><b style="font-size:18px">${esc(d)}</b><span class="hint">${esc(v)}</span></button>`).join('')}</div>
+  <div class="nav"><button class="btn ghost" data-a="rback">上一題</button><span></span></div>`}
+ return report()}
+function report(){const g=G.g,lv=(k,v)=>O[k].indexOf(v)+1;
+ const name=`${({柔和:'溫柔',平衡:'平衡',濃郁:'濃郁'})[A.cocoa]}${A.flavor}派`;
+ const rows=['cocoa','sweet','flavor','texture'].map(k=>{const gu=arr(g[k]).filter(x=>O[k].includes(x)),re=A[k],n=gu.length;let s=0,hit=gu.includes(re);
+  if(hit)s=n===1?1:n===2?.75:.5;
+  else if((k==='cocoa'||k==='sweet')&&gu.some(x=>Math.abs(lv(k,x)-lv(k,re))===1))s=n===1?.5:.25;
+  if(k==='flavor'&&!hit&&G.t.flavors.includes(re))s=Math.max(s,.25);
+  return{k,l:{cocoa:'可可濃郁度',sweet:'甜度',flavor:'風味',texture:'口感'}[k],gu:n?gu.join('、'):'沒猜',re,s,hit}});
+ const pct=Math.round(rows.reduce((a,r)=>a+r.s,0)/4*100);
+ const msg=pct>=88?'簡直住在你的味蕾裡！':pct>=60?'很懂你，只差一點點。':pct>=30?'有在注意你，還有驚喜可以發現。':'下次約吃甜點，正好重新認識你的口味！';
+ return `<div class="stepn">你的個人味覺肖像</div><div class="portrait" style="margin-top:8px">${charSVG(G.char,120)}<div><h2>${esc(name)}</h2>
+  <div class="bars">${[['可可濃郁',lv('cocoa',A.cocoa)/3,A.cocoa],['甜度',lv('sweet',A.sweet)/3,A.sweet]].map(([l,p,v])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${p*100}%"></i></div><span>${esc(v)}</span></div>`).join('')}</div>
+  <p style="margin:4px 0 0">最愛風味：<b>${esc(A.flavor)}</b>　口感：<b>${esc(A.texture)}</b></p></div></div>
+  <h3 style="font-size:22px;margin:28px 0 4px;color:var(--cocoa)">${esc(G.from||'送你禮物的人')}有多了解你的味蕾？</h3>
+  <div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap"><span class="score">${pct}%</span><span>${msg}</span></div>
+  <table class="cmp"><thead><tr><th>面向</th><th>對方猜</th><th>你的答案</th><th>結果</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.l}</td><td>${esc(r.gu)}</td><td>${esc(r.re)}</td><td><span class="tag t${r.s===1?1:r.s?2:0}">${r.s===1?'猜中':r.hit?'有猜到（多選）':r.s?'很接近':'還沒掌握'}</span></td></tr>`).join('')}</tbody></table>
+  <div class="q"><label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" id="share" checked style="width:22px;height:22px;flex:none">同意 MoodMate 匿名使用我的口味結果，用來改良推薦</label></div>
+  <div class="nav"><button class="btn ghost" data-a="rcopy">複製結果去分享</button><button class="btn pink" data-a="rsave">完成</button></div><div class="err" id="err"></div>`}
+
+/* ---------- 繪製與事件 ---------- */
+function render(){if(mode==='home'){app.innerHTML=`<h2>準備好了嗎？</h2><p class="lede">${S.occ?'你有一份還沒完成的禮物，按「開始客製化禮物」就能繼續。':'按上方「開始客製化禮物」，一步一步完成你的專屬禮盒。'}</p>
+  <div class="chars">${KEYS.map(k=>`<div class="ch" style="cursor:default">${charSVG(k)}<b>${CH[k].n.split(' ')[1]}</b><span>${CH[k].e}</span></div>`).join('')}</div>
+  <div class="nav"><button class="btn ghost" data-a="recv">我收到禮物了</button><button class="btn pink" data-a="start">${S.occ?'繼續上次的禮物':'開始客製化'}</button></div>`;return}
+ if(mode==='send')app.innerHTML=prog()+STEPS[step].h()+nav(step===STEPS.length-1?'送出訂單':'下一步');
+ if(mode==='done')app.innerHTML=done();
+ if(mode==='recv')app.innerHTML=G?recv():recvHome();}
+const go=m=>{mode=m;render();app.scrollIntoView({behavior:'smooth',block:'start'})};
+const err=m=>{const e=$('#err');if(e)e.textContent=m};
+
+async function openCode(raw){const c=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+ if(c.length!==6){err('請輸入 6 碼禮物碼（英文字母和數字）');return}
+ const b=document.querySelector('[data-a=open]');if(b){b.disabled=true;b.textContent='查詢中…'}
+ let g=null,fail='';try{g=await apiGet(c)}catch(x){fail='net'}
+ if(!g){try{const l=JSON.parse(localStorage.getItem('mm-last')||'null');if(l&&l.code===c)g=l}catch(x){}}
+ if(b){b.disabled=false;b.textContent='解鎖驚喜'}
+ if(!g||!g.char){err(fail?'連線不穩，請稍後再試一次。':'找不到禮物碼「'+c+'」，請確認大小寫以外的每個字元都正確。');return}
+ G=g;rs=0;A={};mode='recv';render();app.scrollIntoView({behavior:'smooth',block:'start'})}
+app.addEventListener('click',async e=>{
+ const ch=e.target.closest('.chip[data-v]');
+ if(ch){const box=ch.parentElement,k=box.dataset.k,m=+box.dataset.m,v=ch.dataset.v;
+  if(m){const a=get(k);const i=a.indexOf(v);if(i>=0)a.splice(i,1);else{if(k.startsWith('g.')){if(v==='不確定')a.length=0;else{const u=a.indexOf('不確定');if(u>=0)a.splice(u,1)}}if(a.length>=m)a.shift();a.push(v)}}else put(k,get(k)===v&&k.startsWith('g.')?'':v);
+  save();if(mode==='send'&&step===5){render();return}box.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',m?get(k).includes(b.dataset.v):get(k)===b.dataset.v));err('');return}
+ const cc=e.target.closest('[data-c]');if(cc){S.char=cc.dataset.c;save();render();return}
+ const bx=e.target.closest('[data-box]');if(bx){S.box=bx.dataset.box;save();document.querySelectorAll('[data-box]').forEach(b=>b.setAttribute('aria-pressed',b===bx));return}
+ const tb=e.target.closest('[data-pv]');if(tb){pv=tb.dataset.pv;render();return}
+ const jp=e.target.closest('[data-jump]');if(jp){step=+jp.dataset.jump;save();go('send');return}
+ const an=e.target.closest('[data-ans]');if(an){A[RQ[rs-1].k]=an.dataset.ans;rs++;render();return}
+ const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+ if(a==='start')go('send');
+ if(a==='recv'||a==='home'){G=null;go(a==='recv'?'recv':'home')}
+ if(a==='back'){if(step)step--;else mode='home';save();go(mode)}
+ if(a==='next'){const n=STEPS[step].need();if(n){err(n);return}
+  if(step===STEPS.length-1){submit();return}step++;save();go('send')}
+ if(a==='gen')gen();
+ if(a==='peel'){peeled=!peeled;render()}
+ if(a==='retaste'){recTaste();save();render()}
+ if(a==='copy'){try{await navigator.clipboard.writeText(summary(R.gift));err('已複製訂單摘要')}catch(x){err('無法自動複製，請手動選取')}}
+ if(a==='clink'){try{await navigator.clipboard.writeText($('#rlink').textContent);err('已複製收禮者連結')}catch(x){err('無法自動複製，請手動選取連結')}}
+ if(a==='preview'){G=R.gift;rs=0;A={};go('recv')}
+ if(a==='open'){openCode($('#gc').value);return}
+ if(a==='quiz'){rs=1;go('recv')}
+ if(a==='rback'){rs=Math.max(0,rs-1);render()}
+ if(a==='rcopy'){try{await navigator.clipboard.writeText(`我的 MoodMate 味覺肖像是「${$('h2').textContent}」！${G.from||'送我禮物的人'}對我口味的了解度：${$('.score').textContent}`);err('已複製，貼到社群分享吧')}catch(x){err('無法自動複製')}}
+ if(a==='rsave'){const ok=$('#share').checked;if(ok&&G.code){try{await apiReceiver(G.code,{...A,at:new Date().toLocaleString('zh-TW')})}catch(x){}}
+  err(ok?'謝謝你！你的味覺肖像已保存。':'完成！你的結果沒有被保存。')}
+});
+app.addEventListener('keydown',e=>{if(e.target.id==='gc'&&e.key==='Enter'){e.preventDefault();openCode(e.target.value)}});
+app.addEventListener('input',e=>{const k=e.target.dataset.t;if(k){put(k,e.target.value);save()}if(e.target.id==='agree'){S.agree=e.target.checked;save()}});
+app.addEventListener('change',e=>{if(e.target.id==='agree'){S.agree=e.target.checked;save()}});
+$('#goSend').onclick=()=>go('send');$('#goRecv').onclick=()=>{G=null;go('recv')};
+render();
+const fromHash=()=>{if(/^#[A-Za-z0-9]{6}$/.test(location.hash)){G=null;mode='recv';render();const i=$('#gc');if(i)i.value=location.hash.slice(1).toUpperCase();openCode(location.hash.slice(1))}};fromHash();addEventListener('hashchange',fromHash);
+}
+</script>
+</body>
+</html>
