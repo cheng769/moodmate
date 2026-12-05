@@ -368,7 +368,7 @@ function check(){for(const [f,m] of RULES)if(f(S.t))return{ok:false,msg:m};retur
 /* ---------- AI 故事 ---------- */
 /* ---------- 後端：Google 試算表（Apps Script）---------- */
 /* 部署 Apps Script 後，把網址貼在這裡。留空時只會存在這台裝置的瀏覽器（展示用）。 */
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbyQ_Of0x6jpWwhlhKAyLPP_bgTC-kFf02N77NpKF-Xnw8pQVxjYDNIamsvg49SpAhKm/exec';
 let sample=null;
 const LOCAL_KEY='mm-orders';
 const localOrders=()=>{try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')}catch(e){return{}}};
